@@ -96,7 +96,7 @@ vim.keymap.set("n", "<leader>er", "<cmd>:Lexplore<cr>", { desc = "Open/close net
 
 -- treesitter
 require("nvim-treesitter").setup({})
-require("nvim-treesitter").install({ "lua", "bash", "go", "python" })
+require("nvim-treesitter").install({ "lua", "bash", "go", "python", "java" })
 
 vim.api.nvim_create_autocmd("PackChanged", {
 	callback = function(ev)

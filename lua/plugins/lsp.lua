@@ -78,7 +78,35 @@ vim.lsp.config("basedpyright", {
 	},
 })
 
-vim.lsp.enable({ "lua_ls", "gopls", "basedpyright" })
+-- jdtls itself must run on Java 25+; the JDK your projects build with is unaffected
+-- (set it per project in pom.xml / build.gradle, or via java.configuration.runtimes)
+-- lombok: load Mason's bundled lombok.jar as a java agent. lspconfig's jdtls cmd reads
+-- JDTLS_JVM_ARGS from nvim's own environment (not cmd_env), so it is set here
+local lombok_jar = vim.fn.stdpath("data") .. "/mason/packages/jdtls/lombok.jar"
+if vim.uv.fs_stat(lombok_jar) then
+	vim.env.JDTLS_JVM_ARGS = "-javaagent:" .. lombok_jar
+end
+
+vim.lsp.config("jdtls", {
+	cmd_env = { JAVA_HOME = "/usr/lib/jvm/java-25-openjdk-amd64" },
+	settings = {
+		java = {
+			-- Eclipse translation of the team's IntelliJ code style (kept outside this repo)
+			format = {
+				settings = {
+					url = vim.fn.expand("~/tools/P_OPS_code_formatter_eclipse.xml"),
+					profile = "P-OPS",
+				},
+			},
+			-- IntelliJ IMPORT_LAYOUT_TABLE: static, all other, javax, java ("#" = static, "" = rest)
+			completion = { importOrder = { "#", "", "javax", "java" } },
+			-- CLASS_COUNT_TO_USE_IMPORT_ON_DEMAND=5000 (never use * imports); static uses IntelliJ default 3
+			sources = { organizeImports = { starThreshold = 5000, staticStarThreshold = 3 } },
+		},
+	},
+})
+
+vim.lsp.enable({ "lua_ls", "gopls", "basedpyright", "jdtls" })
 
 vim.diagnostic.config({
 	underline = true,
