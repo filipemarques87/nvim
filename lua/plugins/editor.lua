@@ -72,7 +72,11 @@ end
 vim.cmd("autocmd! TermOpen term://* lua set_terminal_keymaps()")
 
 -- telescope
-require("telescope").setup({})
+require("telescope").setup({
+    defaults = {
+        path_display = { "truncate" },
+    },
+})
 require("telescope").load_extension("fzf")
 
 local builtin = require("telescope.builtin")
